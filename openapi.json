@@ -1,0 +1,234 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "CCT Video API",
+    "version": "1.0.0",
+    "description": "API for managing users, videos, streaks, likes, and trending videos"
+  },
+  "paths": {
+    "/users/{user_id}/create": {
+      "post": {
+        "summary": "Create a new user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "created",
+                  "user_id": "alice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "User already exists"
+          }
+        }
+      }
+    },
+    "/users/{user_id}": {
+      "get": {
+        "summary": "Get user info",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User info returned",
+            "content": {
+              "application/json": {
+                "example": {
+                  "user_id": "alice",
+                  "streak": 2,
+                  "videos": [
+                    {
+                      "video_id": 1,
+                      "video_url": "https://example.com/video1.mp4",
+                      "prompt": "cat dancing",
+                      "timestamp": "2025-10-18T12:00:00",
+                      "likes": 3
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/users/{user_id}/videos": {
+      "post": {
+        "summary": "Add a video for a user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "video_url": {
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Video saved",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "saved",
+                  "user_id": "alice",
+                  "timestamp": "2025-10-18T12:00:00"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/videos/{video_id}/like": {
+      "post": {
+        "summary": "Add a like to a video",
+        "parameters": [
+          {
+            "name": "video_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Video liked",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "liked",
+                  "video_id": 1,
+                  "creator_id": "alice",
+                  "like_bonus": 10
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video not found"
+          }
+        }
+      }
+    },
+    "/users/{user_id}/streak/increment": {
+      "post": {
+        "summary": "Increment user streak based on last claim",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Streak incremented or unchanged",
+            "content": {
+              "application/json": {
+                "example": {
+                  "user_id": "alice",
+                  "incremented": true,
+                  "current_streak": 3,
+                  "bonus": 170
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/videos/trending": {
+      "get": {
+        "summary": "Get trending videos",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of trending videos",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "video_id": 2,
+                    "video_url": "https://example.com/video2.mp4",
+                    "prompt": "dog surfing",
+                    "timestamp": "2025-10-18T12:00:00",
+                    "likes": 15
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
